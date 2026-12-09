@@ -51,3 +51,9 @@ test("spec §3.1 list frames: 1 column one box, 2 columns two boxes", () => {
   assert.equal(l.frames[2].boxes.length, 2);
   assert.equal(l.frames[2].boxes[1].x, 558);
 });
+
+test("spec §4.1 NaN and Infinity overrides are ignored", () => {
+  const out = tp.withOverrides(tp.defaults().feed, { title: { x: NaN, y: Infinity } });
+  assert.equal(out.title.x, tp.defaults().feed.title.x);
+  assert.equal(out.title.y, tp.defaults().feed.title.y);
+});

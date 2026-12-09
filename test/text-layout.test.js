@@ -54,12 +54,11 @@ test("spec §2.2 fitText keeps base size when the text fits in maxLines", () => 
 });
 
 test("spec §2.2 fitText shrinks in 2 px steps until it fits", () => {
-  // 3 words of 10 chars: at 20 px one word = 100 px → 3 lines in maxW 120; at 18 → 90 px, still 3; ...
-  const r = t.fitText("aaaaaaaaaa bbbbbbbbbb cccccccccc", { size: 20, maxW: 120, maxLines: 2 }, measure);
+  // 3 words of 10 chars: two words + space = 21 chars × size/2 → 210 at 20 px, 147 at 14 px (first ≤ 160)
+  const r = t.fitText("aaaaaaaaaa bbbbbbbbbb cccccccccc", { size: 20, maxW: 160, maxLines: 2 }, measure);
   assert.equal(r.fits, true);
   assert.equal(r.lines.length, 2);
-  assert.equal((20 - r.size) % 2, 0);
-  assert.ok(r.size < 20 && r.size >= 12);
+  assert.equal(r.size, 14);
 });
 
 test("spec §2.2 fitText stops at 60 % and reports not fitting", () => {
@@ -113,4 +112,9 @@ test("spec §3.4 floor 0.6 then warns", () => {
   const r = t.layoutList(items(30), boxes, style, measure);
   assert.equal(r.scale, 0.6);
   assert.equal(r.fits, false);
+});
+
+test("spec §2.6 a too-wide first word does not leave an empty line before it", () => {
+  const lines = t.wrapRuns(t.parseRuns("abcdefghij x"), 30, 10, measure);
+  assert.deepEqual(lines.map((l) => l.runs.map((r) => r.text).join("")), ["abcdefghij", "x"]);
 });
