@@ -95,11 +95,29 @@
     if (guides) guide(ctx, x, top, w, b.h, "área");
   }
 
+  // Generated QR (spec §2.8): white square with a thin margin like the reference, modules snapped to whole pixels
+  // so no hairlines appear between them.
+  function drawModules(ctx, modules, x, y, size) {
+    const n = modules.length;
+    const margin = Math.round(size * 0.02);
+    const cell = (size - 2 * margin) / n;
+    const at = (base, i) => Math.round(base + margin + i * cell);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = "#000000";
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (modules[r][c]) ctx.fillRect(at(x, c), at(y, r), at(x, c + 1) - at(x, c), at(y, r + 1) - at(y, r));
+      }
+    }
+  }
+
   function drawCard(ctx, b, qr, guides) {
     ctx.fillStyle = COLORS.card;
     roundRect(ctx, b.x, b.y, b.w, b.h, b.r);
     ctx.fill();
-    if (qr) ctx.drawImage(qr, b.qrX, b.qrY, b.qrSize, b.qrSize);
+    if (qr && qr.modules) drawModules(ctx, qr.modules, b.qrX, b.qrY, b.qrSize);
+    else if (qr) ctx.drawImage(qr, b.qrX, b.qrY, b.qrSize, b.qrSize);
     const measure = measurer(ctx, b.weight, W.cardBold, b.track);
     const lines = T.wrapRuns(T.parseRuns(CARD_TEXT), b.x + b.w - b.textX, b.size, measure);
     drawLines(ctx, lines, b.textX, b.textY, b.lh, b.size, b.weight, W.cardBold, COLORS.cardText, b.track);
@@ -126,7 +144,7 @@
 
     const kind = M.contactKind(vaga);
     const b = kind === "email" ? layout.contactEmail : layout.contactQr;
-    const lines = T.wrapRuns(T.parseRuns(M.contactText(vaga)), b.maxW, b.size, measurer(ctx, b.weight, W.bold, b.track));
+    const lines = T.wrapRuns(T.parseRuns(M.contactText(vaga, opts && opts.link)), b.maxW, b.size, measurer(ctx, b.weight, W.bold, b.track));
     if (lines.some((l) => l.width > b.maxW)) warnings.push("Uma palavra do contato passa da largura da caixa.");
     drawLines(ctx, lines, b.x, b.y, b.lh, b.size, b.weight, W.bold, COLORS.text, b.track);
     if (guides) textBox(ctx, b, lines.length, b.size, b.lh, "contato");
@@ -146,14 +164,14 @@
   function renderList(ctx, vagas, columns, list, assets, opts) {
     const warnings = [];
     const frame = list.frames[columns];
-    const st = list.item;
+    const st = frame.item;
     ctx.clearRect(0, 0, list.width, list.height);
     if (assets.frame) ctx.drawImage(assets.frame, 0, 0, list.width, list.height);
     const measure = (text, size, bold) => {
       setFont(ctx, size, bold ? W.itemTitle : W.itemStore, st.track);
       return ctx.measureText(text).width;
     };
-    const res = T.layoutList(vagas.map(M.listItem), frame.boxes, st, measure);
+    const res = T.layoutList(vagas.map((v) => M.listItem(v, st)), frame.boxes, st, measure);
     if (!res.fits) warnings.push("Vagas demais para o quadro, mesmo reduzidas; divida em dois posts.");
     else if (res.scale < 1) warnings.push(`Lista reduzida para ${Math.round(res.scale * 100)}% para caber.`);
     const s = res.sizes;

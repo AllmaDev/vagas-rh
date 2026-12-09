@@ -64,8 +64,8 @@
           boxes: [{ x: 116, y: 310, w: 848, h: 442 }],
           item: {
             align: "left", inlineArea: true, padLeft: 39,
-            titleSize: 22, titleLh: 26, storeSize: 18, storeGap: 24, itemGap: 49,
-            bulletGap: 22, bulletW: 8, bulletH: 9, maxW: 760, pad: 30, capRatio: 0.7, offsetY: -1, track: 0,
+            titleSize: 21, titleLh: 26, storeSize: 18, storeGap: 24, itemGap: 49,
+            bulletGap: 22, bulletW: 8, bulletH: 9, maxW: 760, pad: 30, capRatio: 0.7, offsetY: 2, track: -0.025,
           },
         },
         2: {

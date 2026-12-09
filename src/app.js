@@ -3,10 +3,12 @@
   // UI wiring: form ↔ state ↔ canvas preview ↔ PNG downloads. Browser only.
 
   const M = globalThis.VagasModel;
-  const TP = globalThis.VagasTemplates;
   const R = globalThis.VagasRender;
   const S = globalThis.VagasStorage;
+  const Q = globalThis.VagasQr;
+  const ED = globalThis.VagasLayoutEditor;
   const $ = (sel) => document.querySelector(sel);
+  const pad2 = (n) => String(n).padStart(2, "0");
   const store = (() => {
     try {
       return globalThis.localStorage;
@@ -18,22 +20,37 @@
 
   const state = { ...S.load(store), mode: "individual", fmt: "feed", cols: 2, slide: 1, selected: 0, guides: false };
   const assets = {};
-  const LIST_BLOCKS = ["item"];
-  const INDIVIDUAL_BLOCKS = ["header", "title", "pill", "pcd", "contactEmail", "contactQr", "card"];
-  const BLOCK_LABELS = {
-    header: "Cabeçalho (loja + cidade)", title: "Cargo", pill: "Área (pílula)", pcd: "Linha PCD",
-    contactEmail: "Contato por e-mail", contactQr: "Contato por link", card: "Cartão QR Code", item: "Itens da lista",
-  };
-
-  const layoutKey = () => (state.mode === "lista" ? "list" : state.fmt);
-  function layout(key = layoutKey()) {
-    const base = TP.defaults()[key];
-    if (key === "list") return { ...base, item: TP.withOverrides({ item: base.item }, state.overrides.list).item };
-    return TP.withOverrides(base, state.overrides[key]);
-  }
+  const MAX_QR_BYTES = 1.5 * 1024 * 1024;
 
   function persist() {
     if (!S.save(store, state)) showWarnings(["Não foi possível salvar neste navegador; os dados ficam só nesta aba."]);
+  }
+
+  // ---- QR per vaga (spec §2.8): uploaded image → vaga link → project link ----
+  const qrCache = new Map();
+  async function qrFor(vaga) {
+    if (vaga.qrImage) {
+      if (!qrCache.has(vaga.qrImage)) qrCache.set(vaga.qrImage, await R.loadImage(vaga.qrImage));
+      return { qr: qrCache.get(vaga.qrImage) };
+    }
+    const target = M.qrTarget(vaga, state.link);
+    if (!target) return { qr: null, warning: "Sem link válido para o QR Code (vaga ou link de cadastro)." };
+    if (!qrCache.has(target)) qrCache.set(target, Q.encode(target, { ecl: "Q" }));
+    const code = qrCache.get(target);
+    return code.ok ? { qr: code } : { qr: null, warning: code.error };
+  }
+
+  function readQrFile(file, vaga) {
+    if (!/^image\/(png|jpeg)$/.test(file.type)) return showWarnings(["Envie o QR Code como PNG ou JPG."]);
+    if (file.size > MAX_QR_BYTES) return showWarnings(["Imagem do QR Code grande demais (máx. 1,5 MB)."]);
+    const reader = new FileReader();
+    reader.onload = () => {
+      vaga.qrImage = String(reader.result);
+      renderRows();
+      schedule();
+    };
+    reader.onerror = () => showWarnings(["Não foi possível ler a imagem do QR Code."]);
+    reader.readAsDataURL(file);
   }
 
   // ---- vagas list ----
@@ -42,7 +59,7 @@
     ol.textContent = "";
     state.vagas.forEach((v, i) => {
       const li = $("#vaga-row").content.firstElementChild.cloneNode(true);
-      li.querySelector(".num").textContent = String(i + 1).padStart(2, "0");
+      li.querySelector(".num").textContent = pad2(i + 1);
       li.classList.toggle("selected", i === state.selected);
       for (const input of li.querySelectorAll("input[data-f]")) {
         input.value = v[input.dataset.f];
@@ -52,6 +69,16 @@
           schedule();
         });
       }
+      li.querySelector(".qr-file").addEventListener("change", (e) => e.target.files[0] && readQrFile(e.target.files[0], v));
+      const thumb = li.querySelector(".qr-thumb");
+      thumb.hidden = !v.qrImage;
+      if (v.qrImage) thumb.querySelector("img").src = v.qrImage;
+      thumb.querySelector("button").addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        v.qrImage = "";
+        renderRows();
+        schedule();
+      });
       summary(li, v);
       li.addEventListener("focusin", () => select(i));
       li.addEventListener("click", () => select(i));
@@ -69,9 +96,8 @@
   }
 
   function summary(li, v) {
-    const r = M.validateVaga(v);
     li.querySelector(".sum").textContent = [v.cargo, v.loja, v.cidade].filter(Boolean).join(" · ") || "Nova vaga";
-    li.classList.toggle("invalid", !r.ok);
+    li.classList.toggle("invalid", !M.validateVaga(v).ok);
   }
 
   function select(i) {
@@ -88,7 +114,7 @@
     pending = true;
     requestAnimationFrame(() => {
       pending = false;
-      draw($("#canvas"), { guides: state.guides }).then(showWarnings);
+      draw($("#canvas"), { guides: state.guides }).then(showWarnings, (err) => showWarnings([err.message]));
       persist();
     });
   }
@@ -98,8 +124,8 @@
     const ok = [];
     state.vagas.forEach((v, i) => {
       const r = M.validateVaga(v);
-      if (r.ok) ok.push({ index: i, value: r.value });
-      else errors.push(...r.errors.map((e) => `Vaga ${String(i + 1).padStart(2, "0")}: ${e.message}`));
+      if (r.ok) ok.push(r.value);
+      else errors.push(...r.errors.map((e) => `Vaga ${pad2(i + 1)}: ${e.message}`));
     });
     return { ok, errors };
   }
@@ -108,29 +134,31 @@
     const mode = override.mode || state.mode;
     const ctx = canvas.getContext("2d");
     if (mode === "lista") {
-      const L = layout("list");
+      const L = ED.effectiveLayout(state, `list${state.cols}`);
       canvas.width = L.width;
       canvas.height = L.height;
-      const slide = override.slide || state.slide;
-      if (slide === 2) {
+      if ((override.slide || state.slide) === 2) {
         ctx.drawImage(assets.slide2, 0, 0, L.width, L.height);
         return [];
       }
       const { ok, errors } = validVagas();
       if (errors.length) errors.push("Vagas com erro ficam fora da lista.");
-      return errors.concat(R.renderList(ctx, ok.map((x) => x.value), state.cols, L, { frame: assets["frame" + state.cols] }, opts));
+      return errors.concat(R.renderList(ctx, ok, state.cols, L, { frame: assets["frame" + state.cols] }, opts));
     }
     const fmt = override.fmt || state.fmt;
-    const L = layout(fmt);
+    const L = ED.effectiveLayout(state, fmt);
     canvas.width = L.width;
     canvas.height = L.height;
-    const index = override.index === undefined ? state.selected : override.index;
-    const r = M.validateVaga(state.vagas[index]);
+    const vaga = state.vagas[override.index === undefined ? state.selected : override.index];
+    const r = M.validateVaga(vaga);
     if (!r.ok) {
       ctx.drawImage(assets[fmt], 0, 0, L.width, L.height);
       return r.errors.map((e) => e.message);
     }
-    return R.renderIndividual(ctx, r.value, L, { background: assets[fmt], qr: assets.qr }, opts);
+    const { qr, warning } = M.contactKind(r.value) === "qr" ? await qrFor(vaga) : {};
+    const warnings = R.renderIndividual(ctx, r.value, L, { background: assets[fmt], qr }, { ...opts, link: state.link });
+    if (!M.validateLink(state.link).ok) warnings.push("Link de cadastro inválido.");
+    return warning ? warnings.concat(warning) : warnings;
   }
 
   function showWarnings(list) {
@@ -156,46 +184,18 @@
     await new Promise((res) => setTimeout(res, 300)); // browsers drop rapid back-to-back downloads
   }
 
-  const individualName = (i, fmt) => M.fileName(state.job, i, state.vagas[i].cargo, fmt);
-
   async function downloadIndividuals(indices, fmts) {
     for (const i of indices) {
       if (!M.validateVaga(state.vagas[i]).ok) continue;
-      for (const fmt of fmts) await download(individualName(i, fmt), { mode: "individual", fmt, index: i });
-    }
-  }
-
-  // ---- layout editor ----
-  function renderEditor() {
-    const blocks = state.mode === "lista" ? LIST_BLOCKS : INDIVIDUAL_BLOCKS;
-    const sel = $("#block");
-    const keep = blocks.includes(sel.value) ? sel.value : blocks[0];
-    sel.textContent = "";
-    for (const b of blocks) sel.add(new Option(BLOCK_LABELS[b], b, false, b === keep));
-    const block = layout()[keep];
-    const box = $("#fields");
-    box.textContent = "";
-    for (const f of TP.EDITABLE[keep]) {
-      const label = document.createElement("label");
-      label.textContent = f;
-      const input = document.createElement("input");
-      input.type = "number";
-      input.step = f === "track" ? "0.005" : "1";
-      input.value = block[f];
-      input.addEventListener("input", () => {
-        const n = Number(input.value);
-        if (input.value === "" || !Number.isFinite(n)) return;
-        const key = layoutKey();
-        state.overrides[key] = state.overrides[key] || {};
-        state.overrides[key][keep] = { ...(state.overrides[key][keep] || {}), [f]: n };
-        schedule();
-      });
-      label.appendChild(input);
-      box.appendChild(label);
+      for (const fmt of fmts) {
+        await download(M.fileName(state.job, i, state.vagas[i].cargo, fmt), { mode: "individual", fmt, index: i });
+      }
     }
   }
 
   // ---- controls ----
+  const renderEditor = () => ED.render(state, $("#block"), $("#fields"), schedule);
+
   function segmented(id, key, parse) {
     const root = $(id);
     root.addEventListener("click", (ev) => {
@@ -224,6 +224,8 @@
     segmented("#slide", "slide", Number);
     $("#job").value = state.job;
     $("#job").addEventListener("input", (e) => { state.job = e.target.value; persist(); });
+    $("#link").value = state.link;
+    $("#link").addEventListener("input", (e) => { state.link = e.target.value; schedule(); });
     $("#add").addEventListener("click", () => {
       state.vagas.push(S.blankVaga());
       state.selected = state.vagas.length - 1;
@@ -233,16 +235,10 @@
     });
     $("#guides").addEventListener("change", (e) => { state.guides = e.target.checked; schedule(); });
     $("#block").addEventListener("change", renderEditor);
-    $("#reset").addEventListener("click", () => { delete state.overrides[layoutKey()]; renderEditor(); schedule(); });
-    $("#qr").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        assets.qr = await R.loadImage(URL.createObjectURL(file));
-        schedule();
-      } catch (err) {
-        showWarnings([err.message]);
-      }
+    $("#reset").addEventListener("click", () => {
+      delete state.overrides[ED.layoutKey(state)];
+      renderEditor();
+      schedule();
     });
     $("#dl-one").addEventListener("click", () => {
       if (state.mode === "lista") return download(M.carouselFileName(state.job, state.slide), {});
@@ -257,7 +253,7 @@
 
   async function start() {
     const A = globalThis.VagasAssets;
-    const images = ["feed", "story", "qr", "frame1", "frame2", "slide2"];
+    const images = ["feed", "story", "frame1", "frame2", "slide2"];
     try {
       await Promise.all([R.loadFonts(A.font), ...images.map(async (k) => (assets[k] = await R.loadImage(A[k])))]);
     } catch (err) {

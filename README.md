@@ -10,13 +10,16 @@ Monta os posts de "vaga aberta" (feed, story e carrossel) no padrão do job HAM1
    - *Cargo* e *Loja* são obrigatórios. *Cidade* vai na 2ª linha do cabeçalho ("JAÚ CONTRATA").
    - *Área* (opcional) vira a pílula amarela no individual e "(área)" na lista.
    - *E-mail* preenchido = peça com "enviar o currículo para…"; vazio = link + QR Code.
+   - *QR Code desta vaga*: cole o link da página da vaga (ex. `rh.grupoallmamilazzo.com.br/Jobs/Index/199`) e o QR
+     é gerado na hora, ou envie o PNG pronto (a imagem tem prioridade). Sem nenhum dos dois, o QR aponta para o
+     *Link de cadastro*, que é também o link escrito no post.
 3. **Individual**: escolha Feed ou Story, confira a prévia e baixe. "Todas as vagas" baixa feed + story de cada uma
    (o navegador pode pedir permissão para vários downloads — aceite).
-4. **Lista (carrossel)**: 1 ou 2 colunas com todas as vagas; o slide 2 ("Como se candidatar?") é fixo.
+4. **Lista (carrossel)**: 1 coluna (alinhada à esquerda, área na mesma linha) ou 2 colunas, com todas as vagas; o slide 2 ("Como se candidatar?") é fixo.
    "Carrossel (2 slides)" baixa os dois.
 5. **Ajustar layout**: mude posição (x, y), largura da caixa (maxW), tamanho da fonte, entrelinha (lh) e espaçamento
    entre letras (track) de cada bloco. "Mostrar caixas" desenha as caixas na prévia (não sai no PNG). Os ajustes ficam
-   salvos neste navegador; "Restaurar padrão" volta ao original. Também dá para trocar a imagem do QR Code.
+   salvos neste navegador; "Restaurar padrão" volta ao original.
 
 Avisos amarelos abaixo da prévia indicam texto reduzido para caber, campos inválidos ou lista cheia.
 

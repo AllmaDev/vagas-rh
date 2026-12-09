@@ -9,7 +9,6 @@ const root = path.join(__dirname, "..");
 const SOURCES = {
   feed: "assets/fundo-feed.png",
   story: "assets/fundo-story.png",
-  qr: "assets/qr-cadastro-vagas.png",
   frame1: "assets/lista-1-coluna.png",
   frame2: "assets/lista-2-colunas.png",
   slide2: "assets/lista-como-se-candidatar.png",

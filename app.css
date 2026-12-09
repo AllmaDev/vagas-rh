@@ -97,3 +97,12 @@ canvas { display: block; max-width: 100%; max-height: calc(100vh - 220px); heigh
 }
 .actions .primary { background: var(--yellow); border-color: var(--yellow); color: var(--navy); font-weight: 700; }
 [hidden] { display: none !important; }
+.project-link { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.project-link input { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font-weight: 500; }
+.qr-box { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 10px; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.qr-box legend { font-size: 12px; font-weight: 700; color: var(--ink); padding: 0 4px; }
+.qr-box label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.qr-box input[type="url"] { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font-weight: 500; }
+.qr-thumb { display: flex; align-items: center; gap: 10px; }
+.qr-thumb img { width: 64px; height: 64px; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.qr-thumb button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 8px; cursor: pointer; font-size: 12px; }
