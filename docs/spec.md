@@ -1,0 +1,56 @@
+# Spec — Gerador de vagas (job-opening posts)
+
+Browser tool that fills the Allma Milazzo "vaga aberta" social posts the junior designer builds by hand. No build, no
+dependency, no server: open `index.html`. UI text PT-BR; code English. Reference art: `test/fixtures/2026-12-09_*`
+(job HAM1.400, copied from the operator's Desktop `job_exemplo`).
+
+## 1. Data
+
+1.1 A **vaga** = `{ cargo, area, loja, cidade, email }`. `cargo`, `loja` required (trimmed, ≤60 chars each);
+`area`, `cidade` optional (≤40); `email` optional, when present must match `local@domain.tld`.
+1.2 `validateVaga(v)` returns `{ ok: true, value }` (trimmed copy) or `{ ok: false, errors: [{ field, message }] }`
+with PT-BR messages. Never throws on bad input (non-object → one error, field `"vaga"`).
+1.3 A project = `{ job, vagas: [] }`. `job` is the job code used in file names (default `HAM1.400`).
+
+## 2. Individual post (feed 1080×1080, story 1080×1920)
+
+2.1 Header, 2 lines, uppercase: line 1 = `loja`; line 2 = `cidade + " CONTRATA"`. Without `cidade`: one line
+`loja + " CONTRATA"`, wrapped to the header box.
+2.2 Title = `cargo` uppercase, yellow, wrapped to the title box, max 2 lines; if it does not fit, the font shrinks in
+steps of 2 px down to 60 % of the base size; still not fitting → warning, drawn anyway.
+2.3 `area` present → outlined pill under the title with `area` uppercase.
+2.4 "Também para pessoas com deficiência" line at a fixed position.
+2.5 Contact: `email` present → text with bold runs: `Interessados devem enviar o currículo` / `para **email** com` /
+`o assunto **"Cargo - Loja"**` (cargo in sentence case as typed). No `email` → link text
+`Interessados cadastrar o currículo em:` / `**rh.grupoallmamilazzo.com.br/CadastroVagas**` plus the QR card.
+2.6 Text runs: `**x**` marks bold; `\n` forces a line break; words wrap at the box width, keeping run weights.
+2.7 Story layout = feed layout scaled 1.17 from anchor feed (226,175) → story (170,597) (measured on the reference art:
+header, title, pill, PCD line, contact, QR card all match within 3 px).
+
+## 3. List post (carousel, feed only)
+
+3.1 Slide 1 frame: `lista-1-coluna.png` (1 column) or `lista-2-colunas.png` (2 columns). Headline, PCD line and
+footer are baked into the frame.
+3.2 Item = yellow triangle bullet, title bold (`cargo`, then `(area)` on its own line when present), store line regular
+(`loja cidade`).
+3.3 2 columns: first column gets `ceil(n/2)` items. Columns share one top; the tallest column is centred vertically in
+its box; each column's content block is centred horizontally in its box, text left-aligned.
+3.4 Group taller than the box inner height → everything scales down (step 0.05, floor 0.6); still too tall → warning.
+3.5 Slide 2 "Como se candidatar?" is the fixed image `lista-como-se-candidatar.png`.
+
+## 4. Layout control
+
+4.1 Every text block has `x`, `y` (first baseline), `maxW`, `size`, `lh` (line height), `weight`. Defaults live in
+`src/templates.js`; the UI edits them per format and saves overrides in the browser (best effort).
+4.2 "Mostrar caixas" draws each block's bounding box on the preview, not in the exported PNG.
+
+## 5. Output
+
+5.1 PNG at native size. File name: `<job>_<NN>_<cargo-slug>_<feed|story>.png`, `NN` = 1-based row, 2 digits;
+carousel: `<job>_carrossel_feed_01.png` / `_02.png`. Slug = lowercase, accents stripped, non-alphanumerics → `-`.
+
+## 6. Open questions
+
+6.1 QR image is cropped from the reference story (presumed to point to the CadastroVagas page — not decoded). The UI
+accepts an uploaded QR image instead.
+6.2 No list format for story exists in the reference art; not built.

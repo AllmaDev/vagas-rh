@@ -1,0 +1,9 @@
+{
+  "name": "vagas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gerador de posts de vagas abertas Allma Milazzo (feed, story, carrossel)",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
