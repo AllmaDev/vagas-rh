@@ -132,3 +132,10 @@ test("spec §3.3 rows are shared: a 1-line item is centred against a 2-line item
   // next row starts at the same baseline in both columns' grid
   assert.equal(r.columns[0].items[1].titleLines[0].y, left.storeY + style.itemGap);
 });
+
+test("spec §3.3 align left: content starts at box.x + padLeft, text after the bullet gap", () => {
+  const boxes = [{ x: 116, y: 310, w: 848, h: 442 }];
+  const r = t.layoutList([{ title: "abcd", store: "ab" }], boxes, { ...style, align: "left", padLeft: 39 }, measure);
+  assert.equal(r.columns[0].x, 155);
+  assert.equal(r.columns[0].textX, 155 + 25);
+});

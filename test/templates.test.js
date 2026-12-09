@@ -57,3 +57,12 @@ test("spec §4.1 NaN and Infinity overrides are ignored", () => {
   assert.equal(out.title.x, tp.defaults().feed.title.x);
   assert.equal(out.title.y, tp.defaults().feed.title.y);
 });
+
+test("spec §3.3 one column aligns left with its own item style; two columns centre", () => {
+  const f = tp.defaults().list.frames;
+  assert.equal(f[1].item.align, "left");
+  assert.equal(f[1].item.padLeft, 39);
+  assert.equal(f[1].item.inlineArea, true);
+  assert.equal(f[2].item.align, "center");
+  assert.equal(f[2].item.inlineArea, false);
+});

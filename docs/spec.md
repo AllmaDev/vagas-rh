@@ -24,21 +24,28 @@ steps of 2 px down to 60 % of the base size; still not fitting → warning, draw
 2.4 "Também para pessoas com deficiência" line at a fixed position.
 2.5 Contact: `email` present → text with bold runs: `Interessados devem enviar o currículo` / `para **email** com` /
 `o assunto **"Cargo - Loja"**` (cargo in sentence case as typed). No `email` → link text
-`Interessados cadastrar o currículo em:` / `**rh.grupoallmamilazzo.com.br/CadastroVagas**` plus the QR card.
+`Interessados cadastrar o currículo em:` / `**<link without protocol>**` plus the QR card. The link is one per project
+(default `https://rh.grupoallmamilazzo.com.br/CadastroVagas`).
 2.6 Text runs: `**x**` marks bold; `\n` forces a line break; words wrap at the box width, keeping run weights.
 2.7 Story layout = feed layout scaled 1.17 from anchor feed (226,175) → story (170,597) (measured on the reference art:
 header, title, pill, PCD line, contact, QR card all match within 3 px).
+2.8 QR source, chosen in the UI: **link** (default) → QR generated in the browser from the project link (byte mode,
+smallest version, level Q as in the reference, mask by penalty score); **image** → uploaded PNG/JPEG drawn as is.
+`validateLink` trims, adds `https://` to a bare domain, accepts only http(s) with a dotted host and no spaces, and
+returns `{ ok, url, display }` (display = no protocol). The encoder is checked bit for bit against the reference QR
+(`test/fixtures/2026-12-09_qr-referencia-matriz.txt`).
 
 ## 3. List post (carousel, feed only)
 
 3.1 Slide 1 frame: `lista-1-coluna.png` (1 column) or `lista-2-colunas.png` (2 columns). Headline, PCD line and
 footer are baked into the frame.
-3.2 Item = yellow triangle bullet, title bold (`cargo`, then `(area)` on its own line when present), store line regular
-(`loja cidade`).
+3.2 Item = yellow triangle bullet, title bold, store line regular (`loja cidade`). Title: 2 columns → `cargo`, then
+`(area)` on its own line; 1 column → `cargo (area)` on one line (reference `2026-12-09_lista-1-coluna-exemplo.png`).
 3.3 2 columns: first column gets `ceil(n/2)` items. Items sit in rows shared by both columns: row k holds item k of
 each column, is as tall as its taller item, and the shorter item is centred in the row (reference: right-hand
 `Mecânico Automotivo` centred against left-hand 2-line `Jovem aprendiz (faturamento)`). The block is centred vertically in
-its box; each column's content block is centred horizontally in its box, text left-aligned.
+its box. 2 columns: each column's content block is centred horizontally in its box. 1 column: left-aligned, bullet at
+`box.x + padLeft` (39 px, measured), text after the bullet gap. Text is always left-aligned.
 3.4 Group taller than the box inner height → everything scales down (step 0.05, floor 0.6); still too tall → warning.
 3.5 Slide 2 "Como se candidatar?" is the fixed image `lista-como-se-candidatar.png`.
 
@@ -55,6 +62,5 @@ carousel: `<job>_carrossel_feed_01.png` / `_02.png`. Slug = lowercase, accents s
 
 ## 6. Open questions
 
-6.1 QR image is cropped from the reference story (presumed to point to the CadastroVagas page — not decoded). The UI
-accepts an uploaded QR image instead.
+6.1 Closed 2026-12-09: the reference QR content is identified by re-encoding it bit for bit (see §2.8 test).
 6.2 No list format for story exists in the reference art; not built.

@@ -96,3 +96,28 @@ test("spec §2.2 a short function word is bound to the next word with a no-break
   assert.equal(m.titleText({ ...base, cargo: "Auxiliar de vendas e pós-venda" }), "AUXILIAR DE VENDAS E PÓS-VENDA");
   assert.equal(m.titleText({ ...base, cargo: "Jovem aprendiz" }), "JOVEM APRENDIZ");
 });
+
+test("spec §3.2 one-column list keeps the área on the title line", () => {
+  const v = { ...base, cargo: "Estagiário(a)", area: "Departamento de compras", loja: "Milazzo Fiat", cidade: "Jaú" };
+  assert.deepEqual(m.listItem(v, { inlineArea: true }), {
+    title: "Estagiário(a) (Departamento de compras)",
+    store: "Milazzo Fiat Jaú",
+  });
+});
+
+test("spec §2.5 contact text shows the given link without its protocol", () => {
+  assert.equal(
+    m.contactText(base, "https://rh.exemplo.com.br/vaga/12"),
+    "Interessados cadastrar o currículo em:\n**rh.exemplo.com.br/vaga/12**"
+  );
+});
+
+test("spec §2.8 validateLink accepts http(s) links and bare domains, rejects junk", () => {
+  assert.deepEqual(m.validateLink(" rh.grupoallmamilazzo.com.br/CadastroVagas "), {
+    ok: true,
+    url: "https://rh.grupoallmamilazzo.com.br/CadastroVagas",
+    display: "rh.grupoallmamilazzo.com.br/CadastroVagas",
+  });
+  assert.equal(m.validateLink("http://a.com.br/x").url, "http://a.com.br/x");
+  for (const bad of ["", "javascript:alert(1)", "sem espaço aqui", 7]) assert.equal(m.validateLink(bad).ok, false);
+});
