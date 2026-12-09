@@ -37,7 +37,9 @@
     return v.cidade ? `${upper(v.loja)}\n${upper(v.cidade)} CONTRATA` : `${upper(v.loja)} CONTRATA`;
   }
 
-  const titleText = (v) => upper(v.cargo);
+  // spec §2.2: a short function word never ends a title line — glue it to the next word.
+  const GLUE_RE = /(^|\s)(DE|DA|DO|DAS|DOS|E|EM|A|O|AO|COM|PARA) +(?=\S)/g;
+  const titleText = (v) => upper(v.cargo).replace(GLUE_RE, "$1$2 ");
   const contactKind = (v) => (v.email ? "email" : "qr");
 
   function contactText(v) {

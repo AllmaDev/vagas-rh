@@ -1,7 +1,8 @@
 (() => {
   "use strict";
   // spec §2.7, §3.1, §4.1 — default layouts, measured on the HAM1.400 reference art
-  // (test/fixtures/2026-12-09_*). y is always the first text baseline. Pure, no DOM.
+  // (test/fixtures/2026-12-09_*). y is always the first text baseline; track = letter-spacing in em
+  // (the reference art is tracked tighter than plain Montserrat). Pure, no DOM.
 
   const COLORS = { yellow: "#FFB900", text: "#F2F2F2", card: "#F2F2F2", cardText: "#000000", guide: "#00E5FF" };
 
@@ -10,16 +11,16 @@
       width: 1080,
       height: 1080,
       background: "assets/fundo-feed.png",
-      header: { x: 226, y: 194, maxW: 640, size: 28, lh: 35, weight: 500 },
-      title: { x: 226, y: 301, maxW: 640, size: 68, lh: 64, weight: 800, maxLines: 2 },
-      pill: { gap: 24, h: 50, padX: 44, size: 24, weight: 500, stroke: 2.5 },
-      pcd: { x: 226, y: 504, maxW: 700, size: 24, lh: 30, weight: 600 },
-      contactEmail: { x: 226, y: 675, maxW: 700, size: 30, lh: 36, weight: 500 },
-      contactQr: { x: 226, y: 589, maxW: 700, size: 28, lh: 32, weight: 500 },
+      header: { x: 226, y: 194, maxW: 640, size: 28, lh: 35, weight: 500, track: -0.05 },
+      title: { x: 226, y: 301, maxW: 640, size: 68, lh: 64, weight: 800, maxLines: 2, track: -0.06 },
+      pill: { gap: 24, h: 50, padX: 44, size: 24, weight: 500, stroke: 2.5, track: -0.035 },
+      pcd: { x: 226, y: 504, maxW: 700, size: 24, lh: 30, weight: 600, track: -0.01 },
+      contactEmail: { x: 226, y: 675, maxW: 700, size: 30, lh: 36, weight: 500, track: -0.045 },
+      contactQr: { x: 226, y: 589, maxW: 700, size: 28, lh: 32, weight: 500, track: -0.045 },
       card: {
         x: 226, y: 653, w: 630, h: 187, r: 26,
         qrX: 250, qrY: 675, qrSize: 141,
-        textX: 421, textY: 719, size: 36, lh: 38, weight: 500,
+        textX: 421, textY: 719, size: 36, lh: 38, weight: 500, track: -0.03,
       },
     };
   }
@@ -67,7 +68,7 @@
       },
       item: {
         titleSize: 23, titleLh: 26, storeSize: 19, storeGap: 25, itemGap: 54,
-        bulletGap: 25, bulletW: 8, bulletH: 10, maxW: 300, pad: 30, capRatio: 0.7, offsetY: -6,
+        bulletGap: 25, bulletW: 8, bulletH: 10, maxW: 300, pad: 30, capRatio: 0.7, offsetY: -6, track: 0,
       },
     };
   }
@@ -94,14 +95,14 @@
 
   // Fields the layout panel exposes, per block (spec §4.1).
   const EDITABLE = {
-    header: ["x", "y", "maxW", "size", "lh"],
-    title: ["x", "y", "maxW", "size", "lh"],
+    header: ["x", "y", "maxW", "size", "lh", "track"],
+    title: ["x", "y", "maxW", "size", "lh", "track"],
     pill: ["gap", "h", "padX", "size"],
-    pcd: ["x", "y", "size"],
-    contactEmail: ["x", "y", "maxW", "size", "lh"],
-    contactQr: ["x", "y", "maxW", "size", "lh"],
-    card: ["x", "y", "w", "h", "qrX", "qrY", "qrSize", "textX", "textY", "size", "lh"],
-    item: ["titleSize", "titleLh", "storeSize", "storeGap", "itemGap", "maxW", "offsetY"],
+    pcd: ["x", "y", "size", "track"],
+    contactEmail: ["x", "y", "maxW", "size", "lh", "track"],
+    contactQr: ["x", "y", "maxW", "size", "lh", "track"],
+    card: ["x", "y", "w", "h", "qrX", "qrY", "qrSize", "textX", "textY", "size", "lh", "track"],
+    item: ["titleSize", "titleLh", "storeSize", "storeGap", "itemGap", "maxW", "offsetY", "track"],
   };
 
   const api = { COLORS, defaults, withOverrides, EDITABLE };
