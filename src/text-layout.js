@@ -157,7 +157,8 @@
     const base = top + st.titleSize * st.capRatio;
     const columns = cols.map((c, i) => {
       const box = boxes[i];
-      const x = box.x + (box.w - (st.bulletGap + c.widest)) / 2;
+      // spec §3.3: 1 column left-aligned at padLeft; 2 columns centre each column's block.
+      const x = style.align === "left" ? box.x + style.padLeft : box.x + (box.w - (st.bulletGap + c.widest)) / 2;
       const shift = (o) => ({ ...o, y: o.y + base });
       const placed = c.items.map((it) => ({
         ...it,

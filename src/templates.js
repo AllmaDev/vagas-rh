@@ -56,19 +56,30 @@
       width: 1080,
       height: 1080,
       slide2: "assets/lista-como-se-candidatar.png",
+      // Each frame has its own item style: 1 column measured on 2026-12-09_lista-1-coluna-exemplo.png
+      // (left-aligned, área inline), 2 columns on HAM1.400_01_carrossel_feed_01 (centred columns).
       frames: {
-        1: { image: "assets/lista-1-coluna.png", boxes: [{ x: 116, y: 310, w: 848, h: 442 }] },
+        1: {
+          image: "assets/lista-1-coluna.png",
+          boxes: [{ x: 116, y: 310, w: 848, h: 442 }],
+          item: {
+            align: "left", inlineArea: true, padLeft: 39,
+            titleSize: 22, titleLh: 26, storeSize: 18, storeGap: 24, itemGap: 49,
+            bulletGap: 22, bulletW: 8, bulletH: 9, maxW: 760, pad: 30, capRatio: 0.7, offsetY: -1, track: 0,
+          },
+        },
         2: {
           image: "assets/lista-2-colunas.png",
           boxes: [
             { x: 116, y: 310, w: 406, h: 442 },
             { x: 558, y: 310, w: 406, h: 442 },
           ],
+          item: {
+            align: "center", inlineArea: false, padLeft: 0,
+            titleSize: 23, titleLh: 26, storeSize: 19, storeGap: 25, itemGap: 54,
+            bulletGap: 25, bulletW: 8, bulletH: 10, maxW: 300, pad: 30, capRatio: 0.7, offsetY: -6, track: 0,
+          },
         },
-      },
-      item: {
-        titleSize: 23, titleLh: 26, storeSize: 19, storeGap: 25, itemGap: 54,
-        bulletGap: 25, bulletW: 8, bulletH: 10, maxW: 300, pad: 30, capRatio: 0.7, offsetY: -6, track: 0,
       },
     };
   }
@@ -102,7 +113,7 @@
     contactEmail: ["x", "y", "maxW", "size", "lh", "track"],
     contactQr: ["x", "y", "maxW", "size", "lh", "track"],
     card: ["x", "y", "w", "h", "qrX", "qrY", "qrSize", "textX", "textY", "size", "lh", "track"],
-    item: ["titleSize", "titleLh", "storeSize", "storeGap", "itemGap", "maxW", "offsetY", "track"],
+    item: ["padLeft", "titleSize", "titleLh", "storeSize", "storeGap", "itemGap", "maxW", "offsetY", "track"],
   };
 
   const api = { COLORS, defaults, withOverrides, EDITABLE };
