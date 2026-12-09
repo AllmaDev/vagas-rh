@@ -16,7 +16,9 @@ with PT-BR messages. Never throws on bad input (non-object → one error, field 
 
 2.1 Header, 2 lines, uppercase: line 1 = `loja`; line 2 = `cidade + " CONTRATA"`. Without `cidade`: one line
 `loja + " CONTRATA"`, wrapped to the header box.
-2.2 Title = `cargo` uppercase, yellow, wrapped to the title box, max 2 lines; if it does not fit, the font shrinks in
+2.2 Title = `cargo` uppercase, yellow, wrapped to the title box, max 2 lines. A short function word (DE, DA, DO, DAS, DOS,
+E, EM, A, O, AO, COM, PARA) never ends a line: it is bound to the next word (reference: `VENDEDOR(A)` / `DE PEÇAS`
+although `VENDEDOR(A) DE` fits). If it does not fit, the font shrinks in
 steps of 2 px down to 60 % of the base size; still not fitting → warning, drawn anyway.
 2.3 `area` present → outlined pill under the title with `area` uppercase.
 2.4 "Também para pessoas com deficiência" line at a fixed position.

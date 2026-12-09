@@ -90,3 +90,9 @@ test("spec §5.1 job code is sanitised for file names", () => {
   assert.equal(m.fileName('a/b:c"', 0, "x", "feed"), "a-b-c-_01_x_feed.png");
   assert.equal(m.fileName("", 0, "x", "feed"), "vagas_01_x_feed.png");
 });
+
+test("spec §2.2 a short function word is bound to the next word with a no-break space", () => {
+  assert.equal(m.titleText(base), "VENDEDOR(A) DE PEÇAS");
+  assert.equal(m.titleText({ ...base, cargo: "Auxiliar de vendas e pós-venda" }), "AUXILIAR DE VENDAS E PÓS-VENDA");
+  assert.equal(m.titleText({ ...base, cargo: "Jovem aprendiz" }), "JOVEM APRENDIZ");
+});
