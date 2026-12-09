@@ -101,24 +101,36 @@
     return [items.slice(0, first), items.slice(first)];
   }
 
-  // Lays one column relative to baseline 0 of its first title line.
-  function stackColumn(items, st, maxW, measure) {
-    const boldMeasure = (t, size) => measure(t, size, true);
-    let y = 0;
-    let widest = 0;
-    const out = [];
-    items.forEach((item, i) => {
-      if (i > 0) y += st.itemGap;
-      const titleLines = wrapRuns(parseRuns(item.title), maxW, st.titleSize, boldMeasure).map((l, k) => {
-        widest = Math.max(widest, l.width);
-        return { text: lineText(l), y: y + k * st.titleLh, width: l.width };
-      });
-      const firstY = y;
-      y = titleLines[titleLines.length - 1].y + st.storeGap;
-      widest = Math.max(widest, measure(item.store, st.storeSize, false));
-      out.push({ titleLines, store: item.store, storeY: y, bulletY: firstY });
-    });
-    return { items: out, widest, height: y + st.titleSize * st.capRatio };
+  // One item relative to its first title baseline; span = first title baseline → store baseline.
+  function measureItem(item, st, maxW, measure) {
+    const wrapped = wrapRuns(parseRuns(item.title), maxW, st.titleSize, (t, size) => measure(t, size, true));
+    const titleLines = wrapped.map((l, k) => ({ text: lineText(l), y: k * st.titleLh, width: l.width }));
+    const widest = Math.max(measure(item.store, st.storeSize, false), ...titleLines.map((l) => l.width));
+    return { titleLines, store: item.store, span: (titleLines.length - 1) * st.titleLh + st.storeGap, widest };
+  }
+
+  // spec §3.3: row k holds item k of every column; the shorter item is centred in its row.
+  function gridColumns(groups, st, maxWs, measure) {
+    const measured = groups.map((g, i) => g.map((item) => measureItem(item, st, maxWs[i], measure)));
+    const rowCount = Math.max(0, ...measured.map((c) => c.length));
+    const rowY = [];
+    const rowSpan = [];
+    for (let r = 0, y = 0; r < rowCount; r++) {
+      rowSpan[r] = Math.max(...measured.map((c) => (c[r] ? c[r].span : 0)));
+      rowY[r] = y;
+      y += rowSpan[r] + st.itemGap;
+    }
+    const cols = measured.map((c) => ({
+      widest: Math.max(0, ...c.map((it) => it.widest)),
+      items: c.map((it, r) => {
+        const top = rowY[r] + (rowSpan[r] - it.span) / 2;
+        const titleLines = it.titleLines.map((l) => ({ ...l, y: l.y + top }));
+        return { titleLines, store: it.store, storeY: top + it.span, bulletY: top };
+      }),
+    }));
+    const last = rowCount - 1;
+    const height = rowCount ? rowY[last] + rowSpan[last] + st.titleSize * st.capRatio : 0;
+    return { cols, height };
   }
 
   function scaled(style, s) {
@@ -134,8 +146,8 @@
     for (let k = 20; k >= 12; k--) {
       const s = k / 20;
       const st = scaled(style, s);
-      const cols = groups.map((g, i) => stackColumn(g, st, Math.min(style.maxW, boxes[i].w - 2 * style.pad), measure));
-      const tallest = Math.max(...cols.map((c) => c.height));
+      const maxWs = boxes.map((b) => Math.min(style.maxW, b.w - 2 * style.pad));
+      const { cols, height: tallest } = gridColumns(groups, st, maxWs, measure);
       const fits = tallest <= boxes[0].h - 2 * style.pad;
       result = { scale: s, fits, cols, st, tallest };
       if (fits) break;
