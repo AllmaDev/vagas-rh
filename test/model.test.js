@@ -45,7 +45,7 @@ test("spec §2.1 header: loja on line 1, cidade + CONTRATA on line 2, uppercase"
 });
 
 test("spec §2.2 title is the cargo uppercased", () => {
-  assert.equal(m.titleText(base), "VENDEDOR(A) DE PEÇAS");
+  assert.equal(m.titleText({ ...base, cargo: "Mecânico automotivo" }), "MECÂNICO AUTOMOTIVO");
 });
 
 test("spec §2.5 email contact names the address and subject in bold", () => {

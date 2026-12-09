@@ -35,7 +35,9 @@ header, title, pill, PCD line, contact, QR card all match within 3 px).
 footer are baked into the frame.
 3.2 Item = yellow triangle bullet, title bold (`cargo`, then `(area)` on its own line when present), store line regular
 (`loja cidade`).
-3.3 2 columns: first column gets `ceil(n/2)` items. Columns share one top; the tallest column is centred vertically in
+3.3 2 columns: first column gets `ceil(n/2)` items. Items sit in rows shared by both columns: row k holds item k of
+each column, is as tall as its taller item, and the shorter item is centred in the row (reference: right-hand
+`Mecânico Automotivo` centred against left-hand 2-line `Jovem aprendiz (faturamento)`). The block is centred vertically in
 its box; each column's content block is centred horizontally in its box, text left-aligned.
 3.4 Group taller than the box inner height → everything scales down (step 0.05, floor 0.6); still too tall → warning.
 3.5 Slide 2 "Como se candidatar?" is the fixed image `lista-como-se-candidatar.png`.

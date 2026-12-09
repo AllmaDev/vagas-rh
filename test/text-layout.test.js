@@ -118,3 +118,18 @@ test("spec §2.6 a too-wide first word does not leave an empty line before it", 
   const lines = t.wrapRuns(t.parseRuns("abcdefghij x"), 30, 10, measure);
   assert.deepEqual(lines.map((l) => l.runs.map((r) => r.text).join("")), ["abcdefghij", "x"]);
 });
+
+test("spec §3.3 rows are shared: a 1-line item is centred against a 2-line item beside it", () => {
+  const boxes = [{ x: 0, y: 0, w: 400, h: 440 }, { x: 440, y: 0, w: 400, h: 440 }];
+  const r = t.layoutList(
+    [{ title: "a
+b", store: "s" }, { title: "c", store: "s" }, { title: "d", store: "s" }],
+    boxes, style, measure
+  );
+  const left = r.columns[0].items[0];
+  const right = r.columns[1].items[0];
+  assert.equal(right.titleLines[0].y - left.titleLines[0].y, style.titleLh / 2);
+  assert.equal(left.storeY - right.storeY, style.titleLh / 2);
+  // next row starts at the same baseline in both columns' grid
+  assert.equal(r.columns[0].items[1].titleLines[0].y, left.storeY + style.itemGap);
+});
