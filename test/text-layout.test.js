@@ -122,8 +122,7 @@ test("spec §2.6 a too-wide first word does not leave an empty line before it", 
 test("spec §3.3 rows are shared: a 1-line item is centred against a 2-line item beside it", () => {
   const boxes = [{ x: 0, y: 0, w: 400, h: 440 }, { x: 440, y: 0, w: 400, h: 440 }];
   const r = t.layoutList(
-    [{ title: "a
-b", store: "s" }, { title: "c", store: "s" }, { title: "d", store: "s" }],
+    [{ title: "a\nb", store: "s" }, { title: "c", store: "s" }, { title: "d", store: "s" }],
     boxes, style, measure
   );
   const left = r.columns[0].items[0];
