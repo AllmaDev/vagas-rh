@@ -17,7 +17,12 @@ test("spec §4.1 empty storage gives the seed state", () => {
 
 test("spec §4.1 save then load round-trips", () => {
   const m = mem({});
-  const state = { job: "X1", vagas: [{ cargo: "A", area: "", loja: "L", cidade: "", email: "" }], overrides: { feed: { title: { x: 5 } } } };
+  const state = {
+    job: "X1",
+    link: "https://a.com/c",
+    vagas: [{ cargo: "A", area: "", loja: "L", cidade: "", email: "", qrLink: "", qrImage: "" }],
+    overrides: { feed: { title: { x: 5 } } },
+  };
   s.save(m, state);
   assert.deepEqual(s.load(m), state);
 });
@@ -26,7 +31,7 @@ test("spec §4.1 corrupt JSON or wrong shapes fall back field by field", () => {
   assert.equal(s.load(mem({ [s.KEY]: "{not json" })).job, "HAM1.400");
   const st = s.load(mem({ [s.KEY]: JSON.stringify({ job: 5, vagas: [{ cargo: 1 }, "x", { cargo: "B" }], overrides: [] }) }));
   assert.equal(st.job, "HAM1.400");
-  assert.deepEqual(st.vagas, [{ cargo: "B", area: "", loja: "", cidade: "", email: "" }]);
+  assert.deepEqual(st.vagas, [{ cargo: "B", area: "", loja: "", cidade: "", email: "", qrLink: "", qrImage: "" }]);
   assert.deepEqual(st.overrides, {});
 });
 
