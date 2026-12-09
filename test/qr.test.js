@@ -16,19 +16,12 @@ test("spec §2.8 reproduces the reference QR bit for bit (content, level and mas
   // Level and mask come from the reference's own format bits; the encoder must then match every module.
   const fmt = qr.readFormat(REF.map((r) => [...r].map((c) => c === "1")));
   assert.ok(fmt, "format bits of the reference decode");
-  const candidates = [
-    "https://rh.grupoallmamilazzo.com.br/CadastroVagas",
-    "http://rh.grupoallmamilazzo.com.br/CadastroVagas",
-    "rh.grupoallmamilazzo.com.br/CadastroVagas",
-    "https://rh.grupoallmamilazzo.com.br/CadastroVagas/",
-    "https://rh.grupoallmamilazzo.com.br/",
-    "https://rh.grupoallmamilazzo.com.br",
-  ];
-  const hit = candidates.find((text) => {
-    const m = qr.encode(text, { ecl: fmt.ecl, mask: fmt.mask });
-    return m.ok && m.size === 37 && asText(m).join("\n") === REF.join("\n");
-  });
-  assert.ok(hit, `no candidate matched (reference is level ${fmt.ecl}, mask ${fmt.mask})`);
+  // Decoded from the reference itself: a job-specific page, not the CadastroVagas link printed above it.
+  const m = qr.encode("https://rh.grupoallmamilazzo.com.br/Jobs/Index/199", { ecl: fmt.ecl, mask: fmt.mask });
+  assert.equal(m.ok, true);
+  assert.equal(m.size, 37);
+  const diff = asText(m).reduce((n, row, y) => n + [...row].filter((c, x) => c !== REF[y][x]).length, 0);
+  assert.equal(diff, 0, `${diff} modules differ (reference is level ${fmt.ecl}, mask ${fmt.mask})`);
 });
 
 test("spec §2.8 picks the smallest version that fits", () => {

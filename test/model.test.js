@@ -121,3 +121,18 @@ test("spec §2.8 validateLink accepts http(s) links and bare domains, rejects ju
   assert.equal(m.validateLink("http://a.com.br/x").url, "http://a.com.br/x");
   for (const bad of ["", "javascript:alert(1)", "sem espaço aqui", 7]) assert.equal(m.validateLink(bad).ok, false);
 });
+
+test("spec §2.8 per-vaga QR link is optional but validated", () => {
+  assert.equal(m.validateVaga({ ...base, qrLink: "rh.grupoallmamilazzo.com.br/Jobs/Index/199" }).ok, true);
+  const r = m.validateVaga({ ...base, qrLink: "não é link" });
+  assert.equal(r.ok, false);
+  assert.equal(r.errors[0].field, "qrLink");
+});
+
+test("spec §2.8 QR target: vaga link first, project link otherwise", () => {
+  const project = "https://rh.grupoallmamilazzo.com.br/CadastroVagas";
+  assert.equal(m.qrTarget({ ...base, qrLink: "rh.grupoallmamilazzo.com.br/Jobs/Index/199" }, project),
+    "https://rh.grupoallmamilazzo.com.br/Jobs/Index/199");
+  assert.equal(m.qrTarget({ ...base, qrLink: "" }, project), project);
+  assert.equal(m.qrTarget({ ...base }, "lixo com espaço"), null);
+});

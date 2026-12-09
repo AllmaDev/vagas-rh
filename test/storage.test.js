@@ -36,3 +36,17 @@ test("spec §4.1 a storage that throws never breaks load or save", () => {
   assert.equal(s.save(bad, s.load(bad)), false);
   assert.equal(s.load(null).job, "HAM1.400");
 });
+
+test("spec §2.8 project link, vaga QR link and uploaded QR image round-trip; bad image dropped", () => {
+  const m = mem({});
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  const vaga = { cargo: "A", area: "", loja: "L", cidade: "", email: "", qrLink: "a.com/x", qrImage: png };
+  s.save(m, { job: "J", link: "https://a.com/cadastro", vagas: [vaga], overrides: {} });
+  const back = s.load(m);
+  assert.equal(back.link, "https://a.com/cadastro");
+  assert.equal(back.vagas[0].qrLink, "a.com/x");
+  assert.equal(back.vagas[0].qrImage, png);
+  const bad = s.load(mem({ [s.KEY]: JSON.stringify({ vagas: [{ cargo: "A", qrImage: "javascript:x" }] }) }));
+  assert.equal(bad.vagas[0].qrImage, "");
+  assert.equal(bad.link, "https://rh.grupoallmamilazzo.com.br/CadastroVagas");
+});

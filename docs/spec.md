@@ -6,11 +6,12 @@ dependency, no server: open `index.html`. UI text PT-BR; code English. Reference
 
 ## 1. Data
 
-1.1 A **vaga** = `{ cargo, area, loja, cidade, email }`. `cargo`, `loja` required (trimmed, ≤60 chars each);
-`area`, `cidade` optional (≤40); `email` optional, when present must match `local@domain.tld`.
+1.1 A **vaga** = `{ cargo, area, loja, cidade, email, qrLink, qrImage }`. `cargo`, `loja` required (trimmed, ≤60 chars each);
+`area`, `cidade` optional (≤40); `email` optional, when present must match `local@domain.tld`; `qrLink` optional (≤300), when present must pass
+`validateLink` (§2.8); `qrImage` = uploaded PNG/JPEG as a data URL, kept by storage, not validated as text.
 1.2 `validateVaga(v)` returns `{ ok: true, value }` (trimmed copy) or `{ ok: false, errors: [{ field, message }] }`
 with PT-BR messages. Never throws on bad input (non-object → one error, field `"vaga"`).
-1.3 A project = `{ job, vagas: [] }`. `job` is the job code used in file names (default `HAM1.400`).
+1.3 A project = `{ job, link, vagas: [] }`; `link` = the registration link printed in the post. `job` is the job code used in file names (default `HAM1.400`).
 
 ## 2. Individual post (feed 1080×1080, story 1080×1920)
 
@@ -29,8 +30,10 @@ steps of 2 px down to 60 % of the base size; still not fitting → warning, draw
 2.6 Text runs: `**x**` marks bold; `\n` forces a line break; words wrap at the box width, keeping run weights.
 2.7 Story layout = feed layout scaled 1.17 from anchor feed (226,175) → story (170,597) (measured on the reference art:
 header, title, pill, PCD line, contact, QR card all match within 3 px).
-2.8 QR source, chosen in the UI: **link** (default) → QR generated in the browser from the project link (byte mode,
-smallest version, level Q as in the reference, mask by penalty score); **image** → uploaded PNG/JPEG drawn as is.
+2.8 The QR is **per vaga**: the reference QR decodes to `https://rh.grupoallmamilazzo.com.br/Jobs/Index/199`, a
+job-specific page, while the text prints the general link. Precedence: the vaga's uploaded image → QR generated from
+the vaga's `qrLink` → QR generated from the project `link` (`qrTarget`). Generated in the browser: byte mode, smallest
+version, level Q as in the reference, mask by penalty score.
 `validateLink` trims, adds `https://` to a bare domain, accepts only http(s) with a dotted host and no spaces, and
 returns `{ ok, url, display }` (display = no protocol). The encoder is checked bit for bit against the reference QR
 (`test/fixtures/2026-12-09_qr-referencia-matriz.txt`).
