@@ -136,3 +136,8 @@ test("spec §2.8 QR target: vaga link first, project link otherwise", () => {
   assert.equal(m.qrTarget({ ...base, qrLink: "" }, project), project);
   assert.equal(m.qrTarget({ ...base }, "lixo com espaço"), null);
 });
+
+test("spec §5.2 LinkedIn carousel PDF file name", () => {
+  assert.equal(m.carouselPdfName("HAM1.400"), "HAM1.400_carrossel_linkedin.pdf");
+  assert.equal(m.carouselPdfName(""), "vagas_carrossel_linkedin.pdf");
+});

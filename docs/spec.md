@@ -62,6 +62,11 @@ its box. 2 columns: each column's content block is centred horizontally in its b
 
 5.1 PNG at native size. File name: `<job>_<NN>_<cargo-slug>_<feed|story>.png`, `NN` = 1-based row, 2 digits;
 carousel: `<job>_carrossel_feed_01.png` / `_02.png`. Slug = lowercase, accents stripped, non-alphanumerics → `-`.
+5.2 LinkedIn carousel PDF (list format only): one PDF, 2 pages — page 1 = slide 1 (vagas list, in the 1/2-column
+choice on screen), page 2 = slide 2 "Como se candidatar?". Each page is 1080×1080 pt and holds the same pixels as the
+PNG, lossless (RGB image, FlateDecode). File name: `<job>_carrossel_linkedin.pdf`. Built in the browser by
+`src/pdf.js` (no dependency): `imagePage(rgba, w, h)` → page; `buildPdf(pages)` → `{ ok, bytes }` or `{ ok: false,
+error }` for an empty or malformed page list.
 
 ## 6. Open questions
 
