@@ -16,7 +16,8 @@ Monta os posts de "vaga aberta" (feed, story e carrossel) no padrão do job HAM1
 3. **Individual**: escolha Feed ou Story, confira a prévia e baixe. "Todas as vagas" baixa feed + story de cada uma
    (o navegador pode pedir permissão para vários downloads — aceite).
 4. **Lista (carrossel)**: 1 coluna (alinhada à esquerda, área na mesma linha) ou 2 colunas, com todas as vagas; o slide 2 ("Como se candidatar?") é fixo.
-   "Carrossel (2 slides)" baixa os dois.
+   "Carrossel (2 PNGs)" baixa os dois slides como imagem; "PDF para LinkedIn (2 páginas)" baixa um único PDF com
+   os dois slides, pronto para post de documento (carrossel) no LinkedIn.
 5. **Ajustar layout**: mude posição (x, y), largura da caixa (maxW), tamanho da fonte, entrelinha (lh) e espaçamento
    entre letras (track) de cada bloco. "Mostrar caixas" desenha as caixas na prévia (não sai no PNG). Os ajustes ficam
    salvos neste navegador; "Restaurar padrão" volta ao original.

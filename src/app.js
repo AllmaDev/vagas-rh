@@ -7,6 +7,7 @@
   const S = globalThis.VagasStorage;
   const Q = globalThis.VagasQr;
   const ED = globalThis.VagasLayoutEditor;
+  const P = globalThis.VagasPdf;
   const $ = (sel) => document.querySelector(sel);
   const pad2 = (n) => String(n).padStart(2, "0");
   const store = (() => {
@@ -175,13 +176,30 @@
   async function download(name, override) {
     const canvas = document.createElement("canvas");
     await draw(canvas, { guides: false }, override);
-    const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+    saveBlob(await new Promise((res) => canvas.toBlob(res, "image/png")), name);
+    await new Promise((res) => setTimeout(res, 300)); // browsers drop rapid back-to-back downloads
+  }
+
+  function saveBlob(blob, name) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    await new Promise((res) => setTimeout(res, 300)); // browsers drop rapid back-to-back downloads
+  }
+
+  // spec §5.2 — both list slides as one 2-page PDF for a LinkedIn document post.
+  async function downloadCarouselPdf() {
+    const pages = [];
+    for (const slide of [1, 2]) {
+      const canvas = document.createElement("canvas");
+      await draw(canvas, { guides: false }, { mode: "lista", slide });
+      const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      pages.push(await P.imagePage(pixels, canvas.width, canvas.height));
+    }
+    const r = P.buildPdf(pages);
+    if (!r.ok) return showWarnings([r.error]);
+    saveBlob(new Blob([r.bytes], { type: "application/pdf" }), M.carouselPdfName(state.job));
   }
 
   async function downloadIndividuals(indices, fmts) {
@@ -249,6 +267,7 @@
     $("#dl-carousel").addEventListener("click", async () => {
       for (const slide of [1, 2]) await download(M.carouselFileName(state.job, slide), { mode: "lista", slide });
     });
+    $("#dl-pdf").addEventListener("click", () => downloadCarouselPdf().catch((err) => showWarnings([err.message])));
   }
 
   async function start() {

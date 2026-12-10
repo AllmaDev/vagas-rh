@@ -106,9 +106,11 @@
     return `${safeJob(job)}_carrossel_feed_${pad2(slide)}.png`;
   }
 
+  const carouselPdfName = (job) => `${safeJob(job)}_carrossel_linkedin.pdf`; // spec §5.2
+
   const api = {
     validateVaga, validateLink, qrTarget, headerText, titleText, contactKind, contactText, listItem,
-    slug, fileName, carouselFileName, LINK,
+    slug, fileName, carouselFileName, carouselPdfName, LINK,
   };
   if (typeof module !== "undefined") module.exports = api;
   else globalThis.VagasModel = api;
